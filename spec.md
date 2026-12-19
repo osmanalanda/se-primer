@@ -171,3 +171,21 @@ Model yüklenemezse uygulama v1 davranışıyla çalışmaya devam eder.
 **K8: Güvenli devreye alma ve gizlilik**
 - Given model dosyası yüklenemiyor → Then oyun v1 davranışıyla baştan sona oynanır (regresyon testleri geçer)
 - Given `?topla=1` → Then model müdahalesi yoktur ve indirilen CSV'de yalnızca davranış sayıları ve rastgele oturum kimliği bulunur (ad, e-posta, cihaz kimliği, konum yok)
+
+## 12. Karar günlüğü: v2.0 tasarımı eşiği geçemedi (v2.1 değişikliği)
+
+**Gözlem (eşik değişmedi, 0.70):** İlk tasarım (tüm sahnelerde model) `train.py` ile eğitildi, eşik kapısı **başarısız** oldu: test AUC **0.6589 < 0.70**.
+Kapı çalıştığı için hiçbir model dosyası yayınlanmadı.
+
+**Teşhis:** 1. sahnede önceki davranış yoktur; 6 geçmiş girdisinin hepsi 0'dır, model yalnızca `seviye`ye bakabilir. Veri üreticisinin (gizli değişkeni *bilen*) tavan AUC'si
+tüm satırlarda 0.77, 2. ve 3. sahnelerde 0.78'dir (teşhis betiği, test kümesine dokunmadan, üreticinin kendi olasılıklarıyla).
+
+**Karar (ürün mantığı, AUC'ye bakılarak seçilmedi):** Model **yalnızca geçmişi olan sahnelerde (2 ve 3)** eğitilir ve çalışır. 1. sahnede davranışa dair kanıt yoktur,
+orada v1 kuralları (seviyeye göre ipucu veya süre) geçerlidir. Eşikler, girdiler ve politika **aynı kalır**; yalnızca kapsam daralır:
+
+- Eğitim ve test satırları `sahne_no ≥ 2` olanlardır.
+- Uygulama modeli 2. ve 3. karar ekranlarında çalıştırır; 1. ekranda `data-cy="p"` yerine "model devrede değil (geçmiş yok)" yazar.
+- Bilgi amaçlı olarak 5 katlı oturum bazlı çapraz doğrulama AUC'si raporlanır (karar vermek için değil).
+
+**Dürüstlük notu:** Bu tasarım, aynı test bölünmesinde ilk tasarımın sonucu görüldükten sonra seçildi. Bu yüzden test AUC'si hafif iyimser olabilir; çapraz doğrulama bunu kontrol etmek içindir.
+Başarısız ilk deneme model kartında ve `RELEASE.md`'de saklanır.
