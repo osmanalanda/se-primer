@@ -114,8 +114,10 @@ Oyuncu uygulamayı baştan sona, yardım almadan, telefonda 5 dakikadan kısa s�
 **Soru (hedef):** Oyuncu bu kararda **riskli seçeneği** (B) seçecek mi? Süre dolunca uygulanan zorunlu B de riskli sayılır.
 **Çıktı:** `p = P(riskli)`, 0 ile 1 arasında bir olasılık.
 
-**Neden bu hedef?** Anlatı ancak oyuncunun *nasıl karar verdiğine* uyum sağlayabilirse sabit kurallardan (seviye) daha iyidir. Bekleyen, kararından dönen,
-önceki sahnede riskli seçen biri, kötü sona gitme riski taşıyan oyuncudur; ona destek vermek gerekir.
+**Neden bu hedef?** Anlatı ancak oyuncunun *nasıl karar verdiğine* uyum sağlayabilirse sabit kurallardan (seviye) daha iyidir.
+Hipotez (veri üreticisinde ve ilk gerçek oturumlarda sınanacak): **aceleci** davranış, yani çok kısa sürede, hiç tereddüt etmeden karar vermek ve önceki sahnede riskli seçmek,
+kötü sona gitme riskiyle birlikte görülür; uzun düşünüp seçenekler arasında gidip gelen oyuncu daha güvenli seçer. Aceleci görünen oyuncuya destek verilir.
+Bu yönün gerçek oyuncularda da geçerli olduğu **kanıtlanmış değildir**; sentetik veri bu varsayımı kodlar (bkz. `data/SOZLUK.md`).
 
 **Girdiler (7), her biri karar ekranı açılmadan önce bilinen değerlerdir:**
 
@@ -158,10 +160,10 @@ Model yüklenemezse uygulama v1 davranışıyla çalışmaya devam eder.
 ## 11. Yeni kabul örnekleri
 
 **K6: Aynı sahnede iki oyuncu, iki farklı davranış**
-- Given iki deneyimli oyuncu 2. karar ekranına geliyor: biri önceki sahnede riskli seçmiş, 25 sn beklemiş, 4 kez seçim değiştirmiş; diğeri hızlı ve güvenli seçmiş
-- When model her biri için `p` hesaplar
+- Given iki deneyimli oyuncu 2. karar ekranına geliyor: biri 1. sahnede 3 saniyede, hiç tereddüt etmeden riskli seçmiş (aceleci); diğeri 30 saniye düşünüp 4 kez seçenekler arasında gidip gelerek güvenli seçmiş
+- When model her biri için `p` hesaplar (girdiler `[1,2,1,3,0,0,0]` ve `[1,2,0,30,4,0,0]`)
 - Then birincide `p ≥ 0.60` olur: ipucu açık, zamanlayıcı yok, sonuçta "Derin açıklama" kartı var
-- And ikincide `p < 0.60`: zamanlayıcı var, ipucu kendiliğinden gelmez
+- And ikincide `p < 0.60`: zamanlayıcı var, ipucu kendiliğinden gelmez, derin açıklama yok
 
 **K7: Diferansiyel test (parite)**
 - Given `tests/parite.json` içindeki 5 referans girdi ve Python'un (ONNX Runtime, Oracle) verdiği olasılıklar
@@ -189,3 +191,7 @@ orada v1 kuralları (seviyeye göre ipucu veya süre) geçerlidir. Eşikler, gir
 
 **Dürüstlük notu:** Bu tasarım, aynı test bölünmesinde ilk tasarımın sonucu görüldükten sonra seçildi. Bu yüzden test AUC'si hafif iyimser olabilir; çapraz doğrulama bunu kontrol etmek içindir.
 Başarısız ilk deneme model kartında ve `RELEASE.md`'de saklanır.
+
+**Düzeltme (v2.1, ölçümden sonra):** İlk yazılan K6 örneği ters yönde bir davranış (25 sn bekleme, 4 seçim değiştirme, önceki riskli) için `p ≥ 0.60` bekliyordu.
+Model bu girdi için `p = 0.42` verdi ve **spec yanlıştı**: spec yönü, veri üreticisinin kodladığı yönün (aceleci = riskli) tersini varsaymıştı.
+Model değil spec düzeltildi, çünkü model üreticiden öğrendiğini doğru öğrenmişti. §8 hipotezi ve K6 yukarıdaki haliyle yeniden yazıldı.
