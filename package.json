@@ -1,0 +1,15 @@
+{
+  "name": "se-primer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SE Primer: adaptive software-engineering decision story with a Socratic tutor",
+  "scripts": {
+    "test": "node --test test/",
+    "eval": "node eval/run-eval.js",
+    "e2e": "cypress run --browser chrome",
+    "demo": "cypress run --browser chrome --spec e2e/cypress/e2e/demo.cy.js"
+  },
+  "devDependencies": {
+    "cypress": "^16.6.0"
+  }
+}
