@@ -7,7 +7,7 @@ Kişiye uyum sağlayan, kısa bir yazılım mühendisliği karar oyunu: oyuncu b
 |---|---|
 | Spec | [`spec.md`](spec.md) |
 | Tasarım | [`DESIGN.md`](DESIGN.md), Stitch prompt'u [`prompts/stitch-prompt.md`](prompts/stitch-prompt.md) |
-| Çalışan uygulama (referans, bu repo) | `docs/index.html`, yerelde aşağıda |
+| Çalışan uygulama (referans, bu repo) | **[Canlı: osmanalanda.github.io/se-primer](https://osmanalanda.github.io/se-primer/)** (telefonda açın), kaynak `docs/` |
 | AI Studio linki | **TODO: henüz yok** (aşağıya bakın) |
 | Tutor eval | [`eval/RESULTS.md`](eval/RESULTS.md) |
 | Cypress demo videosu (38 sn) | [`demo/demo.mp4`](demo/demo.mp4) |
