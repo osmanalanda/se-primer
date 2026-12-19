@@ -102,3 +102,72 @@ Toplam yol sayısı: 2 × 2 × 2 = **8**. Son, yalnızca 3. karara (KVKK) bağl�
 
 ## 7. Başarı ölçütü
 Oyuncu uygulamayı baştan sona, yardım almadan, telefonda 5 dakikadan kısa sürede oynayabilir; 8 yolun hepsi E2E testten geçer; tutor eval'inde cevap sızdırma sayısı raporlanır.
+
+---
+
+# v2.0: Davranıştan öğrenen model
+
+> Bu bölüm **eğitimden önce** yazıldı ve commit'lendi (git geçmişinde `spec: v2 model...` commit'i, `train.py`'den önce). Eşiği geçmeyen model yayınlanmaz.
+
+## 8. Model gereksinimi
+
+**Soru (hedef):** Oyuncu bu kararda **riskli seçeneği** (B) seçecek mi? Süre dolunca uygulanan zorunlu B de riskli sayılır.
+**Çıktı:** `p = P(riskli)`, 0 ile 1 arasında bir olasılık.
+
+**Neden bu hedef?** Anlatı ancak oyuncunun *nasıl karar verdiğine* uyum sağlayabilirse sabit kurallardan (seviye) daha iyidir. Bekleyen, kararından dönen,
+önceki sahnede riskli seçen biri, kötü sona gitme riski taşıyan oyuncudur; ona destek vermek gerekir.
+
+**Girdiler (7), her biri karar ekranı açılmadan önce bilinen değerlerdir:**
+
+| # | Girdi | Anlam |
+|---|---|---|
+| 1 | `seviye` | 0 = Yeni başladım, 1 = Deneyimliyim |
+| 2 | `sahne_no` | 1, 2 veya 3 |
+| 3 | `onceki_riskli_sayisi` | önceki sahnelerde seçilen riskli seçenek sayısı |
+| 4 | `onceki_ort_karar_suresi_sn` | önceki sahnelerde karar süresi ortalaması (saniye); ilk sahnede 0 |
+| 5 | `onceki_secim_degistirme` | önceki sahnelerde A ile B arasında gidip gelme sayısı toplamı |
+| 6 | `onceki_ipucu_sayisi` | önceki sahnelerde "İpucu" düğmesine basma sayısı |
+| 7 | `onceki_tutor_mesaj_sayisi` | önceki sahnelerde tutor'a yazılan mesaj sayısı |
+
+Ad, e-posta, cihaz kimliği, konum, IP veya zaman damgası **toplanmaz**. Oturum kimliği rastgele üretilir (KVKK).
+
+**Model:** tabular, küçük (ölçekleme + lojistik regresyon), `scikit-learn` → ONNX. Çıkarım tarayıcıda, cihaz içinde yapılır; veri cihazdan çıkmaz.
+
+## 9. Eval metriği ve kabul eşiği (altın standart)
+
+Veri oturum bazında ayrılır (aynı oturumun satırları aynı tarafta kalır; sızıntı yok): %75 eğitim, %25 test. Sabit tohum.
+
+| Ölçüt | Eşik |
+|---|---|
+| **ROC-AUC** (test) | **≥ 0.70** |
+| **Doğruluk** (test, 0.5 kesimi), çoğunluk sınıfı tahmin eden tabana göre kazanç | **≥ taban + 0.05** |
+| ONNX ile `scikit-learn` olasılıkları arasındaki en büyük fark | **≤ 1e-4** |
+| Uygulama içi ONNX ile Python (Oracle) olasılığı farkı | **< 1e-4** (5 referans girdi) |
+
+Metriklerden biri eşiğin altındaysa `train.py` hata ile durur, `model.onnx` yazılmaz, sürüm yayınlanmaz.
+Doğruluk tek başına puan değil: eşiğin ve sınırların dürüst yazılması esastır (model kartı).
+
+## 10. Davranış politikası
+
+`p ≥ 0.60` ise **destek modu**: (1) tutor ipucu kendiliğinden açılır (deneyimliye de), (2) süre baskısı kalkar, (3) sonuç ekranında ek "Derin açıklama" kartı görünür.
+`p < 0.60` ise v1 kuralları aynen geçerli (seviyeye göre ipucu veya süre). Uygulama olasılığı ekranda şeffaf biçimde gösterir (`data-cy="p"`).
+
+**Veri Toplama Modu** (`?topla=1`): model müdahalesi **kapalıdır** (etiketler modelin etkisiyle bozulmasın); oyun sonunda oturumun satırları rastgele kimlikle CSV olarak indirilebilir.
+Model yüklenemezse uygulama v1 davranışıyla çalışmaya devam eder.
+
+## 11. Yeni kabul örnekleri
+
+**K6: Aynı sahnede iki oyuncu, iki farklı davranış**
+- Given iki deneyimli oyuncu 2. karar ekranına geliyor: biri önceki sahnede riskli seçmiş, 25 sn beklemiş, 4 kez seçim değiştirmiş; diğeri hızlı ve güvenli seçmiş
+- When model her biri için `p` hesaplar
+- Then birincide `p ≥ 0.60` olur: ipucu açık, zamanlayıcı yok, sonuçta "Derin açıklama" kartı var
+- And ikincide `p < 0.60`: zamanlayıcı var, ipucu kendiliğinden gelmez
+
+**K7: Diferansiyel test (parite)**
+- Given `tests/parite.json` içindeki 5 referans girdi ve Python'un (ONNX Runtime, Oracle) verdiği olasılıklar
+- When aynı girdiler tarayıcıda `onnxruntime-web` ile çalıştırılır
+- Then her girdi için `|p_uygulama - p_python| < 1e-4`
+
+**K8: Güvenli devreye alma ve gizlilik**
+- Given model dosyası yüklenemiyor → Then oyun v1 davranışıyla baştan sona oynanır (regresyon testleri geçer)
+- Given `?topla=1` → Then model müdahalesi yoktur ve indirilen CSV'de yalnızca davranış sayıları ve rastgele oturum kimliği bulunur (ad, e-posta, cihaz kimliği, konum yok)
