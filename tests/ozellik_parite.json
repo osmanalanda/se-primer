@@ -1,0 +1,212 @@
+[
+ {
+  "oturum_id": "s00003",
+  "satirlar": [
+   {
+    "oturum_id": "s00003",
+    "kaynak": "sentetik",
+    "sahne_no": "1",
+    "seviye": "0",
+    "karar_suresi_sn": "14.7",
+    "secim_degistirme": "0",
+    "ipucu_sayisi": "1",
+    "tutor_mesaj_sayisi": "2",
+    "riskli": "0",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00003",
+    "kaynak": "sentetik",
+    "sahne_no": "2",
+    "seviye": "0",
+    "karar_suresi_sn": "19.6",
+    "secim_degistirme": "2",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "1",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00003",
+    "kaynak": "sentetik",
+    "sahne_no": "3",
+    "seviye": "0",
+    "karar_suresi_sn": "22.0",
+    "secim_degistirme": "2",
+    "ipucu_sayisi": "1",
+    "tutor_mesaj_sayisi": "1",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   }
+  ],
+  "beklenen_ozellikler": [
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0,
+    0.0,
+    14.7,
+    0.0,
+    1.0,
+    2.0
+   ],
+   [
+    0.0,
+    3.0,
+    1.0,
+    17.15,
+    2.0,
+    1.0,
+    3.0
+   ]
+  ]
+ },
+ {
+  "oturum_id": "s00001",
+  "satirlar": [
+   {
+    "oturum_id": "s00001",
+    "kaynak": "sentetik",
+    "sahne_no": "1",
+    "seviye": "1",
+    "karar_suresi_sn": "3.7",
+    "secim_degistirme": "0",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00001",
+    "kaynak": "sentetik",
+    "sahne_no": "2",
+    "seviye": "1",
+    "karar_suresi_sn": "4.1",
+    "secim_degistirme": "0",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00001",
+    "kaynak": "sentetik",
+    "sahne_no": "3",
+    "seviye": "1",
+    "karar_suresi_sn": "5.1",
+    "secim_degistirme": "1",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   }
+  ],
+  "beklenen_ozellikler": [
+   [
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0,
+    1.0,
+    3.7,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    3.0,
+    2.0,
+    3.9,
+    0.0,
+    0.0,
+    0.0
+   ]
+  ]
+ },
+ {
+  "oturum_id": "s00399",
+  "satirlar": [
+   {
+    "oturum_id": "s00399",
+    "kaynak": "sentetik",
+    "sahne_no": "1",
+    "seviye": "0",
+    "karar_suresi_sn": "19.4",
+    "secim_degistirme": "1",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "0",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00399",
+    "kaynak": "sentetik",
+    "sahne_no": "2",
+    "seviye": "0",
+    "karar_suresi_sn": "15.8",
+    "secim_degistirme": "2",
+    "ipucu_sayisi": "2",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "0",
+    "zaman_asimi": "0"
+   },
+   {
+    "oturum_id": "s00399",
+    "kaynak": "sentetik",
+    "sahne_no": "3",
+    "seviye": "0",
+    "karar_suresi_sn": "10.6",
+    "secim_degistirme": "0",
+    "ipucu_sayisi": "0",
+    "tutor_mesaj_sayisi": "0",
+    "riskli": "1",
+    "zaman_asimi": "0"
+   }
+  ],
+  "beklenen_ozellikler": [
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0,
+    0.0,
+    19.4,
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    3.0,
+    0.0,
+    17.6,
+    3.0,
+    2.0,
+    0.0
+   ]
+  ]
+ }
+]

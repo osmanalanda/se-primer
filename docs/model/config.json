@@ -1,0 +1,109 @@
+{
+  "surum": "2.1.0",
+  "kapsam": "yalnizca sahne_no >= 2 (gecmis davranis olan sahneler), spec.md bolum 12",
+  "amac": "Oyuncunun bu karar ekraninda riskli secenegi (B) secme olasiligini tahmin eder.",
+  "girdi": {
+    "ad": "girdi",
+    "sekil": [
+      null,
+      7
+    ],
+    "tur": "float32",
+    "ozellikler": [
+      {
+        "sira": 0,
+        "ad": "seviye"
+      },
+      {
+        "sira": 1,
+        "ad": "sahne_no"
+      },
+      {
+        "sira": 2,
+        "ad": "onceki_riskli_sayisi"
+      },
+      {
+        "sira": 3,
+        "ad": "onceki_ort_karar_suresi_sn"
+      },
+      {
+        "sira": 4,
+        "ad": "onceki_secim_degistirme"
+      },
+      {
+        "sira": 5,
+        "ad": "onceki_ipucu_sayisi"
+      },
+      {
+        "sira": 6,
+        "ad": "onceki_tutor_mesaj_sayisi"
+      }
+    ]
+  },
+  "cikti": {
+    "ad": "probabilities",
+    "sekil": [
+      null,
+      2
+    ],
+    "tur": "float32",
+    "siniflar": [
+      "0:guvenli",
+      "1:riskli"
+    ],
+    "kullanilacak": "probabilities[:,1]"
+  },
+  "politika": {
+    "destek_modu_esigi": 0.6
+  },
+  "kabul_esikleri": {
+    "min_auc": 0.7,
+    "min_dogruluk_kazanci": 0.05,
+    "max_onnx_farki": 0.0001,
+    "uygulama_python_farki": 0.0001
+  },
+  "metrikler": {
+    "auc": 0.7125,
+    "dogruluk": 0.66,
+    "taban_dogruluk": 0.47,
+    "kazanc": 0.19,
+    "n_egitim_satir": 600,
+    "n_test_satir": 200,
+    "n_oturum": 400,
+    "n_gercek_oturum": 0,
+    "gercek_veri_test": null,
+    "capraz_dogrulama_auc_ort": 0.7401,
+    "capraz_dogrulama_auc_std": 0.0543,
+    "onnx_sklearn_en_buyuk_fark": 7.705271354296883e-08
+  },
+  "egitim": {
+    "tohum": 42,
+    "ayirma": "oturum bazli GroupShuffleSplit, test %25",
+    "model": "StandardScaler + LogisticRegression(C=1.0)",
+    "katsayilar": [
+      -0.121751,
+      -0.175759,
+      0.694112,
+      -0.440689,
+      -0.289904,
+      -0.088959,
+      -0.088139
+    ],
+    "kesim": 0.301692
+  },
+  "veri": {
+    "dosya": "data/oturumlar.csv",
+    "sha256": "4c4a6b3697c7b160e91943b79b189ffb2e484502178b6d455eac7e4c2cb07a59",
+    "kaynaklar": [
+      "sentetik"
+    ]
+  },
+  "ortam": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.0",
+    "skl2onnx": "1.21.0",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.2.6"
+  },
+  "model_sha256": "a613d83b036bf04d38933ad393f8774155c37326c5b4a79c2c22a639a9db433e"
+}

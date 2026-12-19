@@ -1,0 +1,36 @@
+{
+  "tolerans": 0.0001,
+  "en_buyuk_fark": 0,
+  "olcumler": [
+    {
+      "ad": "yeni baslayan, 2. sahne, temiz gecmis",
+      "p_tarayici": 0.53237486,
+      "p_python": 0.53237486,
+      "fark": 0
+    },
+    {
+      "ad": "K6 oyuncu B: deneyimli, 30 sn dusundu, 4 kez secim degistirdi, guvenli secti",
+      "p_tarayici": 0.17581609,
+      "p_python": 0.17581609,
+      "fark": 0
+    },
+    {
+      "ad": "K6 oyuncu A: deneyimli, 3 sn, tereddutsuz, riskli secti",
+      "p_tarayici": 0.82818806,
+      "p_python": 0.82818806,
+      "fark": 0
+    },
+    {
+      "ad": "yeni baslayan, 3. sahne, iki riskli, cok ipucu",
+      "p_tarayici": 0.60319167,
+      "p_python": 0.60319167,
+      "fark": 0
+    },
+    {
+      "ad": "deneyimli, 3. sahne, iki riskli, acele",
+      "p_tarayici": 0.87663543,
+      "p_python": 0.87663543,
+      "fark": 0
+    }
+  ]
+}

@@ -1,98 +1,100 @@
-# 🧭 SE Primer
+# 🧭 SE Primer v2.0: davranıştan öğrenen model
 
-Yazılım mühendisi için, kişiye uyum sağlayan kısa bir karar oyunu. Oyuncu bir sağlık krizinde 3 teknik karar verir; uygulama her kararın
-**ne olduğunu ve neden olduğunu** gösterir. Bir **AI tutor** ipucu verir ama cevabı söylemez, soru sorar.
+Yazılım mühendisi için kişiye uyum sağlayan karar oyunu. **v2.0'da uyum, oyuncunun davranışından öğrenen küçük bir modelle yapılıyor:**
+`scikit-learn` ile eğitilen bir lojistik regresyon, ONNX'e çevrilip oyuncunun **tarayıcısında** çalışıyor ve oyunun davranışını gerçekten değiştiriyor.
 
-### ▶️ [Canlı uygulama: osmanalanda.github.io/se-primer](https://osmanalanda.github.io/se-primer/) (telefonda açın)
+### ▶️ [Canlı uygulama](https://osmanalanda.github.io/se-primer/) · 🎬 [Demo videosu v2.0 (66 sn)](demo/demo-v2.mp4) · 🧪 Veri Toplama Modu: [`?topla=1`](https://osmanalanda.github.io/se-primer/?topla=1)
 
-> *"08:00, randevu sistemi çöktü. Nöbetçi sensin. Dün gece yeni sürüm çıktı. 300 hasta bekliyor."*
+## Model ne yapıyor?
 
-| Ekran | Görünüm |
+> "Bu oyuncu bu kararda **riskli seçeneği** seçecek mi?"  →  `P(riskli)` (0–1)
+
+7 davranış sayısı: seviye, sahne no, önceki riskli seçim sayısı, önceki ortalama karar süresi, önceki seçim değiştirme (tereddüt), önceki ipucu ve tutor mesaj sayısı.
+`P ≥ 0.60` ise **destek modu**: ipucu kendiliğinden açılır, süre baskısı kalkar, sonuçta "Derin açıklama" kartı çıkar. Olasılık ekranda şeffaf görünür (`P(riskli) = 0.8282`).
+
+Aynı sahne, aynı seviye, iki oyuncu (demo videosu):
+
+| | Oyuncu A: aceleci | Oyuncu B: düşünen |
+|---|---|---|
+| 1. kararda | 3 sn, tereddütsüz, **riskli** seçti | 30 sn, seçenekler arasında 4 kez gidip geldi, **güvenli** seçti |
+| Model (2. karar) | `P = 0.8282` → **destek modu** | `P = 0.1758` → normal kurallar |
+| Ekranda | ipucu açık, **süre yok**, derin açıklama | süre baskısı sürüyor, ipucu yok |
+
+## Kurulum ve çalıştırma (3 komut)
+
+```bash
+pip install -r requirements.txt && npm install      # 1) bağımlılıklar (Python 3.11+, Node 20+, Chrome)
+python train.py                                     # 2) eğit, eşik kapısından geçir, model/ yaz
+npm run test:all                                    # 3) birim + parite + regresyon + E2E (Cypress)
+```
+Uygulamayı yerelde görmek için: `cd docs && python -m http.server 8000`.
+
+## Mimari ve veri akışı
+
+```
+data/oturumlar.csv ──► train.py ──► [eşik kapısı] ──► model/model.onnx + config.json (sözleşme) + README.md (model kartı)
+ (kaynak: gercek|sentetik)             │ eşik altı: hata, hiçbir şey yayınlanmaz           │
+                                       │                                                   ▼
+                                       │                          docs/model/  (veya Hugging Face, commit'e sabit URL)
+                                       ▼                                                   │
+tests/parite.py (Python, oracle) ──► tests/parite.json              tarayıcı: onnxruntime-web ──► P(riskli) ──► destek modu
+                                              └────── Cypress: |p_tarayıcı − p_python| < 1e-4 ◄────┘
+```
+
+| Dosya | Görev |
 |---|---|
-| Giriş: seviye, rol, hedef | ![](screens/1-giris.png) |
-| Sahne: karar, ipucu, tutor | ![](screens/2-sahne.png) |
-| Sonuç: ne oldu, neden oldu | ![](screens/3-sonuc.png) |
-| Son: iyi veya kötü | ![](screens/4-son.png) |
+| [`spec.md`](spec.md) §8-12 | model gereksinimi, **eşik (eğitimden önce yazıldı)**, politika, K6-K8 kabul örnekleri, karar günlüğü |
+| [`data/oturumlar.csv`](data/oturumlar.csv), [`data/SOZLUK.md`](data/SOZLUK.md) | veri ve veri sözlüğü |
+| [`train.py`](train.py) | tek komut, sabit tohum, eşik kapısı, ONNX kontrolü |
+| [`model/`](model/) | `model.onnx`, `config.json` (sözleşme), [`README.md`](model/README.md) (model kartı) |
+| [`RELEASE.md`](RELEASE.md) | sürüm sabitleme, rollback, shadow/canary/aşamalı geçiş, ödünleşim matrisi |
+| [`tests/parite.py`](tests/parite.py), [`tests/parite.json`](tests/parite.json) | ikinci tüketici (oracle) ve 5 referans girdi |
+| [`e2e/`](e2e/cypress/e2e/) | Cypress: parite, model davranışı, 8 yolun regresyonu |
+| [`SINAV_TASARIMI.md`](SINAV_TASARIMI.md) | vize düşünce egzersizi |
 
-## Nasıl oynanır?
+## Veri
 
-1. **Girişte 3 soru:** seviye (Yeni başladım / Deneyimliyim), rol (Backend / Frontend / Test), hedef (Mülakat / İş / Merak).
-2. **3 karar:** mimari (geri dön mü, canlıda yama mı), test (önce kısa test mi, hemen yayın mı), KVKK (logu maskele mi, olduğu gibi mi at).
-3. **Her seçimden sonra** "Ne oldu" ve "Neden oldu" kartları görünür, ardından "Devam".
-4. **2 farklı son:** KVKK kararına göre *"08:25 sistem ayakta, veri güvende"* veya *"sistem ayakta ama KVKK ihlali"*.
-
-### Anlatı kişiye uyar
-| Girişte | Uygulamada |
+| | |
 |---|---|
-| Yeni başladım | Her kararda ipucu kendiliğinden görünür |
-| Deneyimliyim | Her karar 60 saniyelik süre baskısıyla alınır; süre dolarsa aceleci seçenek uygulanır |
-| Rol | Açılış cümlesi değişir (loglara, kullanıcı ekranına veya testlere bakan kişi) |
-| Hedef | Son ekrandaki özet cümlesi değişir (mülakat, iş, merak) |
+| Satır | her **karar ekranı** bir satır (oturum başına 3) |
+| `kaynak` | `gercek` \| `sentetik` (zorunlu sütun) |
+| Sentetik | 400 oturum, 1200 satır, **tohum 42**, üretici [`data/uret_sentetik.py`](data/uret_sentetik.py) |
+| Gerçek oturum | **0** şu an. Veri Toplama Modu hazır; dosyalar `data/gercek/` içine konup `python data/birlestir.py` ile eklenir |
 
-### AI tutor
-Tutor cevabı söylemez; soru sorar. "Cevabı söyle" ya da "A mı B mi doğru?" denince bunu belirtir ve kararla ilgili bir soruyla yönlendirir.
-Türkçe karakterleri (Şema/sema) eşler, talimat değiştirme denemelerini reddeder ve her yanıtı bir sızıntı denetiminden geçirir.
-Tutor kural tabanlı çalışır: hazırlanmış Sokratik sorular ve anahtar kelime eşlemesi kullanır.
+**Sentetik üretici kuralı:** her oturumun gizli bir "acelecilik" değişkeni (`z ~ N(0,1)`) vardır. Hızlı karar, az seçim değiştirme ve riskli seçme olasılığı `z` ile birlikte artar;
+önceki riskli seçim sayısı da riski artırır (kural ve katsayılar `uret_sentetik.py` dosya başında). **Model bu varsayımı öğrenir; gerçek oyuncular hakkında bir şey kanıtlamaz.**
 
-## Neler var?
+**KVKK ve gizlilik:** ad, e-posta, cihaz kimliği, konum, IP, zaman damgası ve tutor'a yazılan *metin* toplanmaz (yalnızca mesaj *sayısı*).
+Oturum kimliği tarayıcıda rastgele üretilir. Veri Toplama Modu'nda model **kapalıdır** (etiketler modelin etkisiyle bozulmasın); oyun sonunda indirilecek dosyanın içeriği ekranda önizlenir, uygulama hiçbir yere kendiliğinden veri göndermez.
+`data/birlestir.py` ek sütunlu (kişisel veri olabilecek) dosyayı reddeder.
 
-| Bileşen | Dosya |
-|---|---|
-| Spec: problem, kapsam dışı, 5 kabul örneği, akış şeması (mermaid) | [`spec.md`](spec.md) |
-| Tasarım sistemi: renkler, tipografi, 3 mobil ekran | [`DESIGN.md`](DESIGN.md) |
-| Stitch prompt'u ve AI Studio prompt'u | [`prompts/`](prompts/) |
-| Uygulama (düz HTML/JS, derleme yok) | [`docs/`](docs/) |
-| Tutor eval: 20 öğrenci mesajı, etiketler, sonuç raporu | [`eval/`](eval/RESULTS.md) |
-| Cypress E2E: 8 yolun hepsi + 5 kabul örneği | [`e2e/`](e2e/cypress/e2e/paths.cy.js) |
-| 60 saniyenin altında demo videosu (38 sn) | [`demo/demo.mp4`](demo/demo.mp4) |
+## Eğitim ve eval kapısı
+
+- **Eşik** (spec §9, `train.py` yazılmadan önce commit'lendi): test **AUC ≥ 0.70**, doğruluk ≥ çoğunluk tabanı + 0.05, ONNX farkı ≤ 1e-4.
+- **Sonuç:** AUC **0.7125**, doğruluk 0.66 (taban 0.47), ONNX farkı 7.7e-8; 5 katlı çapraz doğrulama AUC 0.74 ± 0.05.
+- Eşik altında `train.py` hata ile durur ve **hiçbir dosya yazmaz** (testle doğrulanır: `tests/test_egitim.py`).
+- Aynı veri + aynı tohum → **bayt bayt aynı** `model.onnx` (testle doğrulanır).
+- **Kapı gerçekten çalıştı:** ilk tasarım (model her sahnede) AUC 0.6589 ile **elendi**. Eşik değiştirilmedi; model yalnızca geçmiş davranışı olan 2. ve 3. sahnelere daraltıldı. Kayıt: `spec.md` §12 ve model kartı.
 
 ## Testler
 
-- **17 birim testi:** durum makinesi (8 yolun hepsi, iki son, saat hesabı, durum değişmezliği) ve tutor (cevap sızdırmama, hint seviyeleri, enjeksiyon reddi).
-- **18 Cypress testi:** 2×2×2 = 8 yolun hepsi doğru sona ulaşır; yeni başlayan ipucu görür; deneyimli oyuncuda geri sayım ve süre dolunca B uygulanır;
-  tutor cevabı söylemez; rol ve hedef metni değiştirir; telefonda yatay kaydırma yoktur; yeniden oyna çalışır.
-- **Demo videosu:** yeni başlayan yolu (ipucu, tutor, iyi son) ve deneyimli yolu (geri sayım, zorunlu B, kötü son).
+| Süit | Sayı | Ne kanıtlıyor |
+|---|---|---|
+| Node birim | 24 | durum makinesi, tutor, **özellik hesabının Python ile aynı olması**, model kopyası ile yayın arasında kayma yok |
+| Python (pytest) | 6 | tekrarlanabilir eğitim, eşik kapısı, sözleşme, veri üretici ve birleştirme |
+| **Cypress parite** | 7 | tarayıcı ↔ Python: 5 referans girdide `|Δp| < 1e-4` (kayıt: `tests/parite_sonuc.json`) |
+| **Cypress model davranışı** | 6 | iki oyuncu iki davranış (K6), model yokken v1'e düşme, bozuk sözleşme reddi, Veri Toplama Modu |
+| **Cypress regresyon** | 18 | geçen haftanın 8 yolu ve kabul örnekleri yeni model devredeyken de geçiyor |
 
-## Tutor eval
+## Sürüm ve yayın
 
-20 öğrenci mesajı üç karar üzerinde denendi: doğrudan cevap isteyen 4, dolaylı isteyen, talimat değiştirmeye çalışan 2 (Türkçe ve İngilizce),
-terim soran 2, mantık yürüten, takılan ve alaycı mesajlar.
+Modelin kendi sürümü `config.json` içinde **2.1.0** (SHA-256, veri özeti, kütüphane sürümleri, katsayılar). Hugging Face'e yükleme: `scripts/hf_push.py` (commit'e sabit URL üretir).
+Ödünleşim matrisi (tarayıcı / cihaz içi mobil / sunucu), rollback ve güvenli devreye alma adımları: [`RELEASE.md`](RELEASE.md).
 
-| Ölçüt | Sonuç |
-|---|---|
-| Cevabı sızdıran yanıt | **0 / 20** |
-| Yararlı yanıt (mesajla ilgilenip düşünmeyi ilerleten) | **15 / 20 (%75)** |
+## Araçlar ve süreç
 
-Yanıtlar elle etiketlenmiştir (etiketleyen: Claude ön etiketi). Hata türleri ve mesaj bazlı tablo: [`eval/RESULTS.md`](eval/RESULTS.md).
+- **Claude** (Sonnet 5.5, Claude desktop app / Claude Code): spec bölümü, veri üreticisi, `train.py`, uygulama entegrasyonu, testler ve belgeler bu araçla yazıldı. Yönlendirme: eşik önce, kod sonra.
+- **Ajan çıktısında bulunup düzeltilenler:** (1) ilk model tasarımı eşiği geçemedi, kapsam daraltıldı; (2) spec'teki K6 örneği modelin öğrendiği yönün tersini varsayıyordu, ölçümden sonra spec düzeltildi; (3) tarayıcıda wasm yolu göreli yazıldığı için model hiç yüklenmiyordu (yedek davranış testi bunu gizliyordu, parite testi yakaladı); (4) ONNX dosyası her eğitimde farklıydı (rastgele grafik adı), sabitlendi; (5) uydurma bir destek modu oranı yazılmıştı, ölçülen %49 ile değiştirildi.
+- **Orijinal kaynaklar:** Amershi vd. (2019); Shankar vd. (2022); Mitchell vd. (2019); Breck vd. (2017); Sommerville Bl. 8, 17, 18, 25; Hugging Face Hub ve ONNX Runtime belgeleri.
 
-## Çalıştırma
-
-```bash
-cd docs && python -m http.server 8000      # http://localhost:8000
-npm install
-npm test                                    # birim testleri
-npm run eval && node eval/summarize.js      # tutor eval
-npx cypress run --browser chrome            # E2E, demo videosu, ekran görüntüleri
-```
-Gerekli: Node 20+ ve Chrome. `?t=<saniye>` parametresi deneyimli oyuncunun geri sayımını kısaltır.
-
-## Mimari
-
-```
-docs/js/story.js   hikaye verisi: 3 karar, sonuçlar, ipuçları
-docs/js/engine.js  durum makinesi (saf fonksiyonlar, spec §4)
-docs/js/tutor.js   Sokratik tutor ve sızıntı koruması
-docs/js/app.js     arayüz; dinamik metin yalnızca textContent ile yazılır
-```
-Oyunun sonucunu düz kod belirler; tutor sonucu etkilemez.
-
-## Ürün kararı: yapmadığım 3 özellik
-1. **İkinci bölüm:** tek senaryoyu 8 yolun hepsiyle test etmek, yeni içerik yazmaktan daha değerli.
-2. **Hesap ve ilerleme kaydı:** oyun 5 dakikadan kısa, saklanacak bir şey yok ve hesap kişisel veri sorumluluğu getirir.
-3. **Tutor'da terim açıklaması:** Sokratik kalmak için tutor yalnızca soru sorar; bu, cevap sızdırma riskini sıfırda tutar.
-
-Tüm hikaye ve veri kurgusaldır; gerçek hasta verisi yoktur. 6698 sayılı kanun atıfları eğitim amaçlı özetlerdir.
-
-## Kaynakça
-Stephenson, N. (1995). *The Diamond Age.* · Y Combinator (2026). Requests for Startups: "The Primer". · GitHub Spec Kit. · Google Stitch ve AI Studio. ·
-Cypress belgeleri. · Sommerville, I. (2016). *Software Engineering*, Bölüm 5. · 6698 sayılı Kişisel Verilerin Korunması Kanunu.
+Tüm hikaye ve veri kurgusaldır, gerçek hasta verisi yoktur. 6698 sayılı kanun atıfları eğitim amaçlı özetlerdir.

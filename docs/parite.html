@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Parite sayfası</title>
+</head>
+<body>
+<!-- Test page for the differential test (spec K7): runs the model in the browser on the vector given in ?v=a,b,c,... -->
+<p>Parite sayfası. Girdi: <code id="girdi"></code></p>
+<p>P(riskli) = <span id="sonuc">…</span></p>
+<script src="vendor/ort/ort.wasm.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/story.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/model.js"></script>
+<script>
+(async () => {
+  const v = (new URLSearchParams(location.search).get("v") || "").split(",").map(Number);
+  document.getElementById("girdi").textContent = v.join(", ");
+  const out = document.getElementById("sonuc");
+  try {
+    const p = await window.PRIMER.model.predict(v);
+    const s = document.createElement("span"); s.setAttribute("data-cy", "p"); s.textContent = p.toFixed(8);
+    out.replaceChildren(s);
+  } catch (e) {
+    const s = document.createElement("span"); s.setAttribute("data-cy", "hata"); s.textContent = String(e.message || e);
+    out.replaceChildren(s);
+  }
+})();
+</script>
+</body>
+</html>

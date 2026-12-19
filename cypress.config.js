@@ -5,7 +5,8 @@ const path = require("node:path");
 const { defineConfig } = require("cypress");
 
 const ROOT = path.join(__dirname, "docs");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".onnx": "application/octet-stream", ".csv": "text/csv" };
 let server;
 
 module.exports = defineConfig({

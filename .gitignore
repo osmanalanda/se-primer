@@ -1,4 +1,7 @@
 node_modules/
 cypress/videos/
 cypress/screenshots/
+cypress/downloads/
 screens/screens.cy.js/
+__pycache__/
+.pytest_cache/

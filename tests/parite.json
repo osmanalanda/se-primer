@@ -1,0 +1,86 @@
+{
+  "aciklama": "Python (onnxruntime) is the oracle. Browser output must be within `tolerans` of `p_python`.",
+  "tolerans": 0.0001,
+  "model_sha256": "a613d83b036bf04d38933ad393f8774155c37326c5b4a79c2c22a639a9db433e",
+  "ozellik_sirasi": [
+    "seviye",
+    "sahne_no",
+    "onceki_riskli_sayisi",
+    "onceki_ort_karar_suresi_sn",
+    "onceki_secim_degistirme",
+    "onceki_ipucu_sayisi",
+    "onceki_tutor_mesaj_sayisi"
+  ],
+  "ornekler": [
+    {
+      "ad": "yeni baslayan, 2. sahne, temiz gecmis",
+      "girdi": [
+        0,
+        2,
+        0,
+        12.0,
+        1,
+        1,
+        0
+      ],
+      "p_python": 0.53237486,
+      "destek_modu": false
+    },
+    {
+      "ad": "K6 oyuncu B: deneyimli, 30 sn dusundu, 4 kez secim degistirdi, guvenli secti",
+      "girdi": [
+        1,
+        2,
+        0,
+        30.0,
+        4,
+        0,
+        0
+      ],
+      "p_python": 0.17581609,
+      "destek_modu": false
+    },
+    {
+      "ad": "K6 oyuncu A: deneyimli, 3 sn, tereddutsuz, riskli secti",
+      "girdi": [
+        1,
+        2,
+        1,
+        3.0,
+        0,
+        0,
+        0
+      ],
+      "p_python": 0.82818806,
+      "destek_modu": true
+    },
+    {
+      "ad": "yeni baslayan, 3. sahne, iki riskli, cok ipucu",
+      "girdi": [
+        0,
+        3,
+        2,
+        18.0,
+        5,
+        3,
+        2
+      ],
+      "p_python": 0.60319167,
+      "destek_modu": true
+    },
+    {
+      "ad": "deneyimli, 3. sahne, iki riskli, acele",
+      "girdi": [
+        1,
+        3,
+        2,
+        4.0,
+        1,
+        0,
+        0
+      ],
+      "p_python": 0.87663543,
+      "destek_modu": true
+    }
+  ]
+}
