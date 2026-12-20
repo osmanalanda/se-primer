@@ -64,7 +64,7 @@ describe("K6: the same scene, two players, two behaviours", () => {
 
 describe("K8: safe fallback", () => {
   it("without the model file the game still works with the v1 rules", () => {
-    cy.intercept("GET", "**/model/model.onnx", { statusCode: 404, body: "gone" });
+    cy.intercept("GET", "**/model.onnx", { statusCode: 404, body: "gone" });
     visit(); begin("exp");
     cy.get("[data-testid=choose-A]").click(); cy.get("[data-testid=next]").click();
     cy.get("[data-cy=p-hata]", { timeout: 15000 }).should("be.visible");
@@ -76,9 +76,10 @@ describe("K8: safe fallback", () => {
   });
 
   it("a model whose contract does not match the app is refused", () => {
-    cy.intercept("GET", "**/model/config.json", (req) => req.reply((res) => {
-      const cfg = res.body; cfg.girdi.ozellikler.reverse(); res.send(cfg);
-    }));
+    // Stub the contract with a mutated copy of the real one (works for local and Hugging Face URLs alike)
+    const cfg = JSON.parse(JSON.stringify(require("../../../model/config.json")));
+    cfg.girdi.ozellikler.reverse();
+    cy.intercept("GET", "**/config.json", { statusCode: 200, headers: { "access-control-allow-origin": "*" }, body: cfg });
     visit(); begin("new");
     cy.get("[data-testid=choose-A]").click(); cy.get("[data-testid=next]").click();
     cy.get("[data-cy=p-hata]", { timeout: 15000 }).should("be.visible");

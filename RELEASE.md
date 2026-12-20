@@ -17,14 +17,14 @@
 Tüketiciler modeli `main` dalından değil, **commit'e sabitlenmiş** adresten indirir:
 
 ```
-https://huggingface.co/<kullanici>/<repo>/resolve/<COMMIT>/model.onnx
-https://huggingface.co/<kullanici>/<repo>/resolve/<COMMIT>/config.json
+https://huggingface.co/osmnalnda/primer-risk/resolve/db8a267bd278c110429a115d55134b42d8ccc6df/model.onnx
+https://huggingface.co/osmnalnda/primer-risk/resolve/db8a267bd278c110429a115d55134b42d8ccc6df/config.json
 ```
 
 | Alan | Değer |
 |---|---|
-| Hugging Face repo | `<kullanici>/<repo>` (public) |
-| Commit (sabitlenen sürüm) | `<COMMIT>` |
+| Hugging Face repo | `osmnalnda/primer-risk` (public) |
+| Commit (sabitlenen sürüm) | `db8a267bd278c110429a115d55134b42d8ccc6df` |
 | `model.onnx` SHA-256 | `a613d83b036bf04d…` (tamamı `model/config.json` → `model_sha256`) |
 | Veri SHA-256 | `4c4a6b3697c7b160…` (`config.json` → `veri.sha256`) |
 | Önceki sürüm | v1: model yok (sabit kurallar) |

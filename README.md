@@ -88,7 +88,7 @@ Oturum kimliği tarayıcıda rastgele üretilir. Veri Toplama Modu'nda model **k
 
 ## Sürüm ve yayın
 
-Modelin kendi sürümü `config.json` içinde **2.1.0** (SHA-256, veri özeti, kütüphane sürümleri, katsayılar). Hugging Face'e yükleme: `scripts/hf_push.py` (commit'e sabit URL üretir).
+Modelin kendi sürümü `config.json` içinde **2.1.0** (SHA-256, veri özeti, kütüphane sürümleri, katsayılar). Model Hugging Face üzerinde yayında: [osmnalnda/primer-risk](https://huggingface.co/osmnalnda/primer-risk) (uygulama commit `db8a267`’ye sabitlenmiş URL’den indirir; yükleme: `scripts/hf_push.py`). Sürüm ve geri alma planı: [RELEASE.md](RELEASE.md).
 Ödünleşim matrisi (tarayıcı / cihaz içi mobil / sunucu), rollback ve güvenli devreye alma adımları: [`RELEASE.md`](RELEASE.md).
 
 ## Araçlar ve süreç

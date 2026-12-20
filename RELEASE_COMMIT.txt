@@ -1,0 +1,3 @@
+osmnalnda/primer-risk
+db8a267bd278c110429a115d55134b42d8ccc6df
+https://huggingface.co/osmnalnda/primer-risk/resolve/db8a267bd278c110429a115d55134b42d8ccc6df/model.onnx
